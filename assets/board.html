@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>UI 审阅</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fafaf7;
+  --canvas: #e9eae4;
+  --ink: #242620;
+  --muted: #5f665b;
+  --line: #d9dcd2;
+  --accent: #2d50be;
+  --accent-soft: #e9eefc;
+  --before: #a24030;
+  --proposal: #6c4986;
+  --after: #28644e;
+  font-family: Geist, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); overflow: hidden; }
+button, textarea { color: inherit; font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .48; }
+a { color: var(--accent); text-underline-offset: 3px; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+h1, h2, h3, p { margin: 0; }
+.topbar {
+  height: 52px; display: flex; gap: 12px; align-items: center; padding: 0 16px;
+  border-bottom: 1px solid var(--line); background: var(--paper);
+}
+.topbar h1 { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
+.button {
+  min-height: 32px; padding: 5px 9px; border: 1px solid var(--line); background: #fff;
+  border-radius: 6px; white-space: nowrap; font-size: 12px;
+}
+.button:hover:not(:disabled), .button[aria-pressed="true"] { background: var(--accent-soft); border-color: #b9c8f2; color: #23429f; }
+#catalog-toggle { display: none; }
+.workspace { height: calc(100vh - 52px); height: calc(100dvh - 52px); display: grid; grid-template-columns: 198px minmax(0, 1fr); }
+.catalog {
+  display: flex; flex-direction: column; min-height: 0; min-width: 0; z-index: 4;
+  background: var(--paper); border-right: 1px solid var(--line);
+}
+.catalog h2 { padding: 16px 13px 8px; font-size: 13px; }
+.catalog nav { flex: 1; overflow: auto; padding: 0 7px 13px; scrollbar-width: thin; }
+.catalog .group-label { padding: 13px 7px 4px; font-size: 11px; color: var(--muted); font-weight: 600; }
+.catalog a {
+  display: block; padding: 5px 7px; border-radius: 5px; color: var(--ink);
+  font-size: 12px; line-height: 1.55; text-decoration: none; overflow-wrap: anywhere;
+}
+.catalog a:hover, .catalog a[aria-current] { background: var(--accent-soft); color: #214294; }
+.catalog a[aria-current] { font-weight: 650; }
+.baseline { border-top: 1px solid var(--line); padding: 10px 13px; font-size: 11px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.surface { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.canvas {
+  position: absolute; inset: 0; overflow: hidden; touch-action: none; overscroll-behavior: contain;
+  background: var(--canvas) radial-gradient(circle, #b5b9ac .75px, transparent 1px) 0 0 / 19px 19px;
+}
+.canvas:focus-visible { outline-offset: -2px; }
+.canvas.hand { cursor: grab; }
+.canvas.dragging, .canvas.dragging * { cursor: grabbing; user-select: none; }
+.world { position: absolute; inset: 0 auto auto 0; width: max-content; padding: 35px; transform-origin: 0 0; user-select: none; }
+.section { margin-bottom: 66px; }
+.section:last-child { margin-bottom: 0; }
+.section > h2 {
+  color: #475042; margin: 0 0 22px; padding-bottom: 12px; border-bottom: 2px solid #c3c9bc;
+  font-size: 26px; font-weight: 650;
+}
+.section-pages { display: grid; grid-template-columns: repeat(2, max-content); align-items: start; gap: 48px; }
+.pair { width: max-content; min-width: 560px; scroll-margin: 16px; }
+.pair > h3 { margin-bottom: 11px; font-weight: 670; font-size: 23px; }
+.pair.selected > h3 { color: #214294; }
+.boards { display: flex; align-items: flex-start; gap: 14px; }
+.pair.selected .boards { outline: 2px solid #6e87cd; outline-offset: 4px; border-radius: 7px; }
+.board {
+  width: 560px; min-width: 0; background: #fff; border: 1px solid #d2d8cc;
+  border-radius: 7px; padding: 11px; box-shadow: 0 2px 7px #25261513;
+}
+.board.baseline-board { --board-accent: var(--before); }
+.board.proposal-board { --board-accent: var(--proposal); background: #fcfaff; }
+.board.after-board { --board-accent: var(--after); background: #f8fcf9; }
+.board-head { min-height: 28px; display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+.board-head strong { color: var(--board-accent); font-size: 15px; }
+.board-head a { font-size: 12px; }
+.figure { position: relative; isolation: isolate; background: #f0f1eb; border: 1px solid var(--line); }
+.figure img { width: 100%; height: auto; display: block; pointer-events: none; }
+.plans { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.plan {
+  width: 100%; padding: 8px 9px; text-align: start; white-space: pre-wrap;
+  background: white; border: 1px solid var(--line); border-radius: 5px;
+  font-size: 15px; line-height: 1.5; overflow-wrap: anywhere;
+}
+.plan:hover, .plan[aria-pressed="true"] { background: var(--accent-soft); border-color: #a5b7ee; }
+.plan strong, .plan span { display: block; }
+.plan span { margin-top: 3px; color: var(--muted); }
+.marker {
+  position: absolute; z-index: 1; transform: translate(-50%, -50%); padding: 0;
+  width: 32px; height: 32px; display: grid; place-items: center;
+  color: #fff; font-weight: 700; font-size: 14px; background: var(--board-accent);
+  border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 5px #21241440;
+}
+.marker:hover, .marker[aria-pressed="true"] { z-index: 2; outline: 2px solid var(--accent); outline-offset: 2px; }
+.issues { margin: 16px 0 0; padding: 0; width: min(100%, 1134px); list-style: none; display: grid; gap: 5px; }
+.issue {
+  width: 100%; text-align: start; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 5px;
+  padding: 7px 11px; font-weight: 610; font-size: 15px;
+}
+.issue:hover, .issue[aria-pressed="true"] { background: var(--accent-soft); border-color: #a5b7ee; }
+.issue .number { color: var(--before); font-variant-numeric: tabular-nums; }
+.status { color: var(--muted); font-weight: 560; font-size: 12px; }
+.status.fixed { color: var(--after); }
+.no-issues { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.tools {
+  position: absolute; bottom: 14px; left: 14px; padding: 4px; display: flex; align-items: center; gap: 4px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--paper); box-shadow: 0 2px 8px #181b1516;
+}
+.tools .button { border-color: transparent; background: transparent; }
+.tools .button:hover, .tools .button[aria-pressed="true"] { background: var(--accent-soft); }
+.tools output { min-width: 37px; text-align: center; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.minimap { position: absolute; bottom: 14px; right: 14px; padding: 0; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--paper); }
+.minimap canvas { display: block; width: 130px; height: 86px; pointer-events: none; }
+.inspector {
+  position: absolute; top: 12px; right: 12px; z-index: 3; width: min(350px, calc(100% - 24px));
+  max-height: calc(100% - 70px); overflow: auto; padding: 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper); box-shadow: 0 5px 18px #181b1521; user-select: text;
+}
+.inspector-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.inspector-head p { color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.inspector h2 { font-size: 16px; line-height: 1.35; margin-top: 2px; }
+.inspector dl { margin: 12px 0; display: grid; gap: 9px; }
+.inspector dt, .inspector legend, .inspector label { font-size: 12px; font-weight: 680; }
+.inspector dd { margin: 2px 0 0; color: #42483e; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inspector fieldset { padding: 0; margin: 0; border: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 9px; }
+.inspector textarea { margin: 4px 0 0; width: 100%; resize: vertical; min-height: 64px; padding: 7px; border: 1px solid var(--line); border-radius: 5px; background: #fff; font-size: 13px; line-height: 1.5; }
+#feedback-status { min-height: 16px; padding-top: 4px; color: var(--muted); font-size: 11px; }
+@media (min-width: 1100px) {
+  .surface:has(.inspector:not([hidden])) .canvas { right: 374px; }
+  .surface:has(.inspector:not([hidden])) .minimap { right: 388px; }
+}
+@media (max-width: 760px) {
+  #catalog-toggle { display: block; }
+  .workspace { display: block; position: relative; }
+  .surface { width: 100%; height: 100%; }
+  .catalog { position: absolute; inset: 0 auto 0 0; width: min(230px, 76vw); display: none; box-shadow: 8px 0 24px #14201120; }
+  .catalog.open { display: flex; }
+  .minimap { display: none; }
+  .topbar { padding: 0 7px; gap: 7px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button id="catalog-toggle" type="button" class="button" aria-controls="catalog" aria-expanded="false">页面</button>
+  <h1 id="title">UI 审阅</h1>
+  <button id="export" type="button" class="button" disabled>导出批注</button>
+</header>
+<main class="workspace">
+  <aside id="catalog" class="catalog">
+    <h2>页面</h2>
+    <nav id="page-list" aria-label="审阅页面"></nav>
+    <p id="baseline" class="baseline" hidden></p>
+  </aside>
+  <section class="surface" aria-label="界面对照">
+    <div id="canvas" class="canvas" tabindex="0" aria-label="审阅画布。空格拖动，方向键平移，加号和减号缩放。">
+      <div id="world" class="world"></div>
+    </div>
+    <div class="tools" role="group" aria-label="画布工具">
+      <button id="pan" type="button" class="button" aria-pressed="false" title="也可按住空格拖动">平移</button>
+      <button id="fit-page" type="button" class="button" title="当前对照（1）">当前对照</button>
+      <button id="fit-all" type="button" class="button" title="全图（0）">全图</button>
+      <button id="zoom-out" type="button" class="button" aria-label="缩小">−</button>
+      <output id="zoom-value" aria-label="当前缩放比例">100%</output>
+      <button id="zoom-in" type="button" class="button" aria-label="放大">+</button>
+    </div>
+    <button id="minimap" class="minimap" type="button" aria-label="画布缩略图。点击位置跳转，键盘可查看全图。"><canvas width="260" height="172" aria-hidden="true"></canvas></button>
+    <aside id="inspector" class="inspector" aria-labelledby="issue-title" hidden>
+      <div class="inspector-head"><div><p id="issue-path"></p><h2 id="issue-title"></h2></div>
+        <button id="close-inspector" type="button" class="button" aria-label="关闭问题详情">×</button>
+      </div>
+      <dl id="issue-details"></dl>
+      <fieldset>
+        <legend>反馈</legend>
+        <div id="choices" class="choices"></div>
+      </fieldset>
+      <label for="note">备注</label>
+      <textarea id="note" rows="2"></textarea>
+      <p id="feedback-status" role="status"></p>
+    </aside>
+  </section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const data = /* AUDIT_DATA */;
+  const byId = id => document.getElementById(id);
+  const canvas = byId("canvas");
+  const world = byId("world");
+  const nav = byId("page-list");
+  const inspector = byId("inspector");
+  const note = byId("note");
+  const exportButton = byId("export");
+  const minimap = byId("minimap");
+  const mapContext = minimap.querySelector("canvas").getContext("2d");
+  const pairById = new Map();
+  const navByPage = new Map();
+  const issueControls = [];
+  const feedback = new Map();
+  const actionLabels = new Map([["apply", "按方案改"], ["keep", "保留现状"], ["revise", "另改"]]);
+  const storageKey = "ui-audit-board:1:" + data.boardId;
+  const interactive = "a[href], button, input, textarea, select, [contenteditable]";
+  let storageAvailable = true;
+  let activePage = null;
+  let activeIssue = null;
+  let issueTrigger = null;
+  let scale = 1;
+  let x = 0;
+  let y = 0;
+  let hand = false;
+  let space = false;
+  let fitMode = "page";
+  let animation = 0;
+  let drag = null;
+  let map = null;
+
+  function el(tag, className, content) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+    return element;
+  }
+  function keyFor(pageId, issueId) {
+    return JSON.stringify([pageId, issueId]);
+  }
+  function fragmentId() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch { return ""; }
+  }
+  function designLink(url) {
+    if (!url) return null;
+    try {
+      const target = new URL(url);
+      if (target.protocol !== "http:" && target.protocol !== "https:") return null;
+      const link = el("a", "", "设计稿 ↗");
+      link.href = target.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      return link;
+    } catch { return null; }
+  }
+  function attachIssueControl(control, page, issue) {
+    const key = keyFor(page.id, issue.id);
+    control.setAttribute("aria-pressed", "false");
+    issueControls.push({control, key});
+    control.addEventListener("click", () => openIssue(page, issue, control));
+  }
+  function statusFor(page, issue) {
+    const status = issue.status === "fixed" && !page.after ? "verify" : issue.status;
+    return {fixed: "已修", keep: "保留", verify: "待核对"}[status] ?? "待审阅";
+  }
+  function marker(page, issue, index, side) {
+    const px = side === "after" ? issue.afterX : issue.x;
+    const py = side === "after" ? issue.afterY : issue.y;
+    if (![px, py].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) return null;
+    const control = el("button", "marker", index + 1);
+    control.type = "button";
+    control.style.left = px * 100 + "%";
+    control.style.top = py * 100 + "%";
+    control.setAttribute("aria-label", issue.id + " " + issue.title);
+    control.title = issue.title;
+    attachIssueControl(control, page, issue);
+    return control;
+  }
+  function drawBoard(page, side, label, figure) {
+    const board = el("div", "board " + side + "-board");
+    const caption = el("div", "board-head");
+    caption.append(el("strong", "", label));
+    if (side === "proposal" || (side === "baseline" && !page.proposal && !page.issues.some(issue => issue.proposal))) {
+      const link = designLink(page.designUrl);
+      if (link) caption.append(link);
+    }
+    board.append(caption);
+    if (figure?.src) {
+      const wrapper = el("div", "figure");
+      const img = el("img");
+      img.src = figure.src;
+      img.alt = page.title + " · " + label;
+      img.width = figure.width || page.viewport.width;
+      img.height = figure.height || page.viewport.height;
+      img.draggable = false;
+      img.decoding = "async";
+      img.loading = "lazy";
+      wrapper.append(img);
+      if (side === "baseline" || side === "after") page.issues.forEach((issue, index) => {
+        const pin = marker(page, issue, index, side);
+        if (pin) wrapper.append(pin);
+      });
+      board.append(wrapper);
+    } else {
+      const plans = el("ul", "plans");
+      page.issues.forEach((issue, index) => {
+        if (!issue.proposal) return;
+        const item = el("li");
+        const control = el("button", "plan");
+        control.type = "button";
+        control.append(el("strong", "", String(index + 1).padStart(2, "0") + " " + issue.title),
+          el("span", "", issue.proposal));
+        attachIssueControl(control, page, issue);
+        item.append(control);
+        plans.append(item);
+      });
+      board.append(plans);
+    }
+    return board;
+  }
+  function drawPage(page) {
+    const panel = el("article", "pair");
+    panel.dataset.page = page.id;
+    const title = el("h3", "", page.title);
+    const boards = el("div", "boards");
+    boards.append(drawBoard(page, "baseline", "修前实拍", page.before));
+    if (page.reference) {
+      const ref = drawBoard(page, "reference", "设计参照", page.reference);
+      const link = designLink(page.reference.url);
+      if (link) { link.textContent = page.reference.label; ref.querySelector(".board-head").append(link); }
+      boards.append(ref);
+    }
+    if (page.proposal || page.issues.some(issue => issue.proposal)) {
+      boards.append(drawBoard(page, "proposal", "改进方案", page.proposal));
+    }
+    if (page.after) boards.append(drawBoard(page, "after", "修后实拍", page.after));
+    panel.append(title, boards);
+    if (!page.issues.length) {
+      panel.append(el("p", "no-issues", "本页无审阅问题"));
+    } else {
+      const issues = el("ul", "issues");
+      page.issues.forEach((issue, index) => {
+        const item = el("li");
+        const control = el("button", "issue");
+        control.type = "button";
+        control.append(el("span", "number", String(index + 1).padStart(2, "0")),
+          el("span", "", issue.title),
+          el("span", "status" + (issue.status === "fixed" && page.after ? " fixed" : ""), statusFor(page, issue)));
+        attachIssueControl(control, page, issue);
+        item.append(control);
+        issues.append(item);
+      });
+      panel.append(issues);
+    }
+    pairById.set(page.id, panel);
+    return panel;
+  }
+  function renderPages() {
+    const groups = new Map();
+    for (const page of data.pages) {
+      const group = page.group || "";
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push(page);
+    }
+    for (const [group, pages] of groups) {
+      if (group) nav.append(el("p", "group-label", group));
+      const section = el("section", "section");
+      if (group) section.append(el("h2", "", group));
+      const panels = el("div", "section-pages");
+      for (const page of pages) {
+        const link = el("a", "", page.title);
+        link.href = "#" + encodeURIComponent(page.id);
+        link.addEventListener("click", event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          pickPage(page.id, true);
+          setCatalog(false);
+          canvas.focus({preventScroll: true});
+        });
+        navByPage.set(page.id, link);
+        nav.append(link);
+        panels.append(drawPage(page));
+      }
+      section.append(panels);
+      world.append(section);
+    }
+  }
+
+  function closeIssue(focus = false) {
+    if (!activeIssue) return;
+    const trigger = issueTrigger;
+    activeIssue = null;
+    issueTrigger = null;
+    inspector.hidden = true;
+    for (const item of issueControls) item.control.setAttribute("aria-pressed", "false");
+    if (focus) trigger?.focus({preventScroll: true});
+  }
+  function openIssue(page, issue, trigger) {
+    selectPage(page.id);
+    const key = keyFor(page.id, issue.id);
+    activeIssue = {page, issue, key};
+    issueTrigger = trigger;
+    for (const item of issueControls) item.control.setAttribute("aria-pressed", String(item.key === key));
+    byId("issue-path").textContent = page.title + " · " + issue.id + " · " + statusFor(page, issue);
+    byId("issue-title").textContent = issue.title;
+    const details = byId("issue-details");
+    details.replaceChildren();
+    for (const [heading, value] of [["现状问题", issue.detail], ["改进方案", issue.proposal], ["实际结果", issue.result]]) {
+      if (!value) continue;
+      const block = el("div");
+      block.append(el("dt", "", heading), el("dd", "", value));
+      details.append(block);
+    }
+    note.value = feedback.get(key)?.note || "";
+    byId("feedback-status").textContent = storageAvailable ? "" : "批注可在本次打开时导出";
+    updateChoices();
+    inspector.hidden = false;
+    byId("close-inspector").focus({preventScroll: true});
+  }
+  const choiceButtons = new Map();
+  for (const [action, label] of actionLabels) {
+    const button = el("button", "button", label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      if (!activeIssue) return;
+      const old = feedback.get(activeIssue.key)?.decision;
+      storeFeedback(old === action ? null : action);
+    });
+    choiceButtons.set(action, button);
+    byId("choices").append(button);
+  }
+  function updateChoices() {
+    const decision = activeIssue && feedback.get(activeIssue.key)?.decision;
+    for (const [action, button] of choiceButtons) button.setAttribute("aria-pressed", String(action === decision));
+  }
+  function feedbackPayload() {
+    return {schemaVersion: 1, boardId: data.boardId, entries: [...feedback.values()]};
+  }
+  function readFeedback() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved?.schemaVersion !== 1 || saved.boardId !== data.boardId || !Array.isArray(saved.entries)) return;
+      const available = new Set(data.pages.flatMap(page => page.issues.map(issue => keyFor(page.id, issue.id))));
+      for (const old of saved.entries) {
+        const key = old && keyFor(old.pageId, old.issueId);
+        if (!available.has(key) || typeof old.note !== "string" ||
+            (old.decision !== null && !actionLabels.has(old.decision))) continue;
+        feedback.set(key, {pageId: old.pageId, issueId: old.issueId, decision: old.decision, note: old.note});
+      }
+    } catch { storageAvailable = false; }
+  }
+  function storeFeedback(decision) {
+    if (!activeIssue) return;
+    const {page, issue, key} = activeIssue;
+    if (decision || note.value.trim()) feedback.set(key, {pageId: page.id, issueId: issue.id, decision, note: note.value});
+    else feedback.delete(key);
+    if (storageAvailable) {
+      try { localStorage.setItem(storageKey, JSON.stringify(feedbackPayload())); }
+      catch { storageAvailable = false; }
+    }
+    byId("feedback-status").textContent = storageAvailable ? "已保存到此浏览器" : "请导出以保留批注";
+    exportButton.disabled = feedback.size === 0;
+    updateChoices();
+  }
+  note.addEventListener("input", () => storeFeedback(activeIssue ? feedback.get(activeIssue.key)?.decision || null : null));
+  byId("close-inspector").addEventListener("click", () => closeIssue(true));
+  exportButton.addEventListener("click", () => {
+    if (!feedback.size) return;
+    const file = new Blob([JSON.stringify(feedbackPayload(), null, 2) + "\n"], {type: "application/json"});
+    const url = URL.createObjectURL(file);
+    const link = el("a");
+    link.href = url;
+    link.download = data.boardId.replace(/[^a-zA-Z0-9_-]/g, "-") + "-feedback.json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  function setCatalog(open) {
+    byId("catalog").classList.toggle("open", open);
+    byId("catalog-toggle").setAttribute("aria-expanded", String(open));
+  }
+  byId("catalog-toggle").addEventListener("click", () => setCatalog(!byId("catalog").classList.contains("open")));
+  function selectPage(id) {
+    if (!pairById.has(id) || id === activePage) return;
+    if (activeIssue && activeIssue.page.id !== id) closeIssue();
+    pairById.get(activePage)?.classList.remove("selected");
+    navByPage.get(activePage)?.removeAttribute("aria-current");
+    activePage = id;
+    pairById.get(id).classList.add("selected");
+    navByPage.get(id).setAttribute("aria-current", "page");
+    draw();
+  }
+  function pickPage(id, updateHash = false) {
+    selectPage(pairById.has(id) ? id : pairById.keys().next().value);
+    fitView("page");
+    if (updateHash && fragmentId() !== activePage) {
+      const fragment = "#" + encodeURIComponent(activePage);
+      try { history.pushState(null, "", fragment); }
+      catch { location.hash = fragment; }
+    }
+  }
+  function layoutBounds(node) {
+    let left = 0;
+    let top = 0;
+    for (let current = node; current && current !== world; current = current.offsetParent) {
+      left += current.offsetLeft;
+      top += current.offsetTop;
+    }
+    return {left, top, width: node.offsetWidth, height: node.offsetHeight};
+  }
+  function fitView(mode) {
+    const target = mode === "all" ? world : pairById.get(activePage);
+    if (!target) return;
+    const {left, top, width, height} = layoutBounds(target);
+    const viewportWidth = Math.max(1, canvas.clientWidth - 28);
+    const viewportHeight = Math.max(1, canvas.clientHeight - 72);
+    scale = Math.min(1, viewportWidth / Math.max(1, width), viewportHeight / Math.max(1, height));
+    x = (canvas.clientWidth - width * scale) / 2 - left * scale;
+    y = (canvas.clientHeight - 44 - height * scale) / 2 - top * scale;
+    fitMode = mode;
+    draw();
+  }
+  function zoom(ratio, cx = canvas.clientWidth / 2, cy = canvas.clientHeight / 2) {
+    const next = Math.max(Math.min(scale, .02), Math.min(3, scale * ratio));
+    const relative = next / scale;
+    x = cx - (cx - x) * relative;
+    y = cy - (cy - y) * relative;
+    scale = next;
+    fitMode = null;
+    draw();
+  }
+  function pan(dx, dy) {
+    x += dx;
+    y += dy;
+    fitMode = null;
+    draw();
+  }
+  function drawMap() {
+    if (!mapContext || !minimap.offsetWidth) return;
+    const width = mapContext.canvas.width;
+    const height = mapContext.canvas.height;
+    const worldWidth = world.offsetWidth;
+    const worldHeight = world.offsetHeight;
+    const factor = Math.min((width - 16) / worldWidth, (height - 16) / worldHeight);
+    const left = (width - worldWidth * factor) / 2;
+    const top = (height - worldHeight * factor) / 2;
+    map = {factor, left, top, width, height};
+    mapContext.clearRect(0, 0, width, height);
+    for (const [id, pair] of pairById) {
+      const rect = layoutBounds(pair);
+      mapContext.fillStyle = id === activePage ? "#a7b9ee" : "#c8cebf";
+      mapContext.fillRect(left + rect.left * factor, top + rect.top * factor, rect.width * factor, rect.height * factor);
+    }
+    const vx = left - x / scale * factor;
+    const vy = top - y / scale * factor;
+    mapContext.strokeStyle = "#3659c2";
+    mapContext.lineWidth = 2;
+    mapContext.strokeRect(vx, vy, canvas.clientWidth / scale * factor, canvas.clientHeight / scale * factor);
+  }
+  function draw() {
+    if (animation) return;
+    animation = requestAnimationFrame(() => {
+      animation = 0;
+      world.style.transform = "translate(" + x + "px, " + y + "px) scale(" + scale + ")";
+      byId("zoom-value").textContent = Math.max(1, Math.round(scale * 100)) + "%";
+      drawMap();
+    });
+  }
+  function handState() {
+    canvas.classList.toggle("hand", hand || space);
+    canvas.classList.toggle("dragging", Boolean(drag));
+    byId("pan").setAttribute("aria-pressed", String(hand));
+  }
+  byId("pan").addEventListener("click", () => {
+    hand = !hand;
+    handState();
+    canvas.focus({preventScroll: true});
+  });
+  byId("fit-page").addEventListener("click", () => fitView("page"));
+  byId("fit-all").addEventListener("click", () => fitView("all"));
+  byId("zoom-in").addEventListener("click", () => zoom(1.25));
+  byId("zoom-out").addEventListener("click", () => zoom(.8));
+  minimap.addEventListener("click", event => {
+    if (!map || !event.detail) { fitView("all"); return; }
+    const bounds = minimap.getBoundingClientRect();
+    const mx = (event.clientX - bounds.left) * map.width / bounds.width;
+    const my = (event.clientY - bounds.top) * map.height / bounds.height;
+    x = canvas.clientWidth / 2 - (mx - map.left) / map.factor * scale;
+    y = canvas.clientHeight / 2 - (my - map.top) / map.factor * scale;
+    fitMode = null;
+    draw();
+  });
+  canvas.addEventListener("wheel", event => {
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    if (event.ctrlKey || event.metaKey) {
+      const bounds = canvas.getBoundingClientRect();
+      zoom(Math.exp(-event.deltaY * unit * .003), event.clientX - bounds.left, event.clientY - bounds.top);
+    } else if (event.shiftKey && !event.deltaX) {
+      pan(-event.deltaY * unit, 0);
+    } else {
+      pan(-event.deltaX * unit, -event.deltaY * unit);
+    }
+  }, {passive: false});
+  canvas.addEventListener("pointerdown", event => {
+    if (drag || (event.button !== 0 && event.button !== 1)) return;
+    if ((event.target.closest(interactive) && !hand && !space && event.button !== 1) ||
+        (!hand && !space && event.button !== 1 && event.pointerType !== "touch" && event.target.closest(".pair"))) return;
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    canvas.setPointerCapture(event.pointerId);
+    handState();
+    event.preventDefault();
+    canvas.focus({preventScroll: true});
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (event.pointerId !== drag?.id) return;
+    pan(event.clientX - drag.x, event.clientY - drag.y);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  function stopDrag(event) {
+    if (event.pointerId !== drag?.id) return;
+    drag = null;
+    handState();
+  }
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(event, stopDrag);
+  canvas.addEventListener("click", event => {
+    const panel = event.target.closest(".pair");
+    if (panel && !hand && !event.target.closest(interactive)) selectPage(panel.dataset.page);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeIssue(true);
+      setCatalog(false);
+      hand = false;
+      space = false;
+      handState();
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.(interactive)) return;
+    const distances = {ArrowLeft: [48, 0], ArrowRight: [-48, 0], ArrowUp: [0, 48], ArrowDown: [0, -48]};
+    if (event.key === " ") { space = true; handState(); }
+    else if (event.key === "+" || event.key === "=") zoom(1.25);
+    else if (event.key === "-") zoom(.8);
+    else if (event.key === "0") fitView("all");
+    else if (event.key === "1") fitView("page");
+    else if (canvas.contains(event.target) && distances[event.key]) pan(...distances[event.key]);
+    else return;
+    event.preventDefault();
+  });
+  document.addEventListener("keyup", event => { if (event.key === " ") { space = false; handState(); } });
+  window.addEventListener("blur", () => { space = false; drag = null; handState(); });
+  window.addEventListener("hashchange", () => pickPage(fragmentId()));
+  byId("title").textContent = data.title;
+  document.title = data.title;
+  if (data.baseline) {
+    byId("baseline").textContent = data.baseline;
+    byId("baseline").hidden = false;
+  }
+  renderPages();
+  readFeedback();
+  exportButton.disabled = feedback.size === 0;
+  pickPage(fragmentId());
+  new ResizeObserver(() => fitMode ? fitView(fitMode) : draw()).observe(canvas);
+  new ResizeObserver(() => fitMode ? fitView(fitMode) : draw()).observe(world);
+})();
+</script>
+</body>
+</html>

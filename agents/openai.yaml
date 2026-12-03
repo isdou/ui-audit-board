@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI 审阅对照看板"
+  short_description: "逐页截图并标注界面问题，用可缩放画布对照方案与实际修复结果"
+  default_prompt: "用 $ui-audit-board 把当前产品逐页截图，标注每页的问题，生成一张像 Figma 一样可缩放的对照看板。"
