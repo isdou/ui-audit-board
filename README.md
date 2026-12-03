@@ -21,3 +21,5 @@ python3 scripts/build_board.py review.json --output ui-audit.html --bundle proje
 ```
 
 打开 HTML 即可审阅。支持审阅导入的 isdou 主题可以在「UI 资产库 → 审阅」导入便携 JSON。HTML 和 JSON 都内含图片，分享前请检查截图。跨轮复用相同的 boardId、页面 ID 与问题 ID，只补充变化的内容和实拍。
+
+在对话中交付时，可将便携包命名为 `<boardId>.ui-audit.json` 并给出文件链接，便于主题识别审阅卡片。无需将截图编码发送给模型。

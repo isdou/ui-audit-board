@@ -29,3 +29,5 @@ description: Create and update a visual UI review board with page screenshots, a
 ## 与项目资产库配合
 
 先打开已有审阅并读取决定，沿用 boardId、页面 ID 和问题 ID。首轮生成 HTML 时同时输出 `--bundle project.ui-audit.json`，把文件作为对话产物交付。复核轮只为已经实施的问题补充真实截图；用参考图时保留来源链接。
+
+与编码 Agent 交接时，优先提供文件链接，文件名使用 `<boardId>.ui-audit.json`。避免把截图的 Base64 内容粘贴进对话；已入库的看板可用相同 ID 再次打开。用户确认的改动与保留约束用短文本交接，修后截图仅补到对应问题。
