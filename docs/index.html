@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI Audit Board — 像 Figma 一样的离线 AI UI 走查、设计对照与修复验收画布 | Agent Skill</title>
+    <meta name="description" content="UI Audit Board 是零依赖开源 Agent Skill 与离线 HTML 看板生成器：把修前实拍、设计参照、改进方案与修后实拍并排铺在可缩放交互画布上，图上打点标号、逐项拍板导出反馈 JSON，强制修后实拍门禁完成 AI UI 闭环验收。" />
+    <meta name="keywords" content="UI Audit Board,UI 走查,AI 改界面,设计验收,Agent Skill,Codex Skill,Antigravity Skill,离线 HTML 画布,视觉回归验收,Figma 风格画布" />
+    <link rel="canonical" href="https://audit.isdou.dev/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://audit.isdou.dev/" />
+    <link rel="alternate" hreflang="en" href="https://audit.isdou.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://audit.isdou.dev/" />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:site_name" content="UI Audit Board · isdou" />
+    <meta property="og:title" content="UI Audit Board — 像 Figma 一样的离线 AI UI 走查、设计对照与修复验收画布 | Agent Skill" />
+    <meta property="og:description" content="UI Audit Board 是零依赖开源 Agent Skill 与离线 HTML 看板生成器：把修前实拍、设计参照、改进方案与修后实拍并排铺在可缩放交互画布上，图上打点标号、逐项拍板导出反馈 JSON，强制修后实拍门禁完成 AI UI 闭环验收。" />
+    <meta property="og:url" content="https://audit.isdou.dev/" />
+    <meta property="og:image" content="https://audit.isdou.dev/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UI Audit Board — 像 Figma 一样的离线 AI UI 走查、设计对照与修复验收画布 | Agent Skill" />
+    <meta name="twitter:description" content="UI Audit Board 是零依赖开源 Agent Skill 与离线 HTML 看板生成器：把修前实拍、设计参照、改进方案与修后实拍并排铺在可缩放交互画布上，图上打点标号、逐项拍板导出反馈 JSON，强制修后实拍门禁完成 AI UI 闭环验收。" />
+    <meta name="twitter:image" content="https://audit.isdou.dev/preview.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <style>:root { --brand-accent: #ea580c; --brand-accent-strong: #c2410c; }</style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://audit.isdou.dev/#software",
+      "name": "UI Audit Board",
+      "alternateName": [
+        "ui-audit-board",
+        "UI Audit Board Skill"
+      ],
+      "description": "UI Audit Board 是零依赖开源 Agent Skill 与离线 HTML 看板生成器：把修前实拍、设计参照、改进方案与修后实拍并排铺在可缩放交互画布上，图上打点标号、逐项拍板导出反馈 JSON，强制修后实拍门禁完成 AI UI 闭环验收。",
+      "url": "https://audit.isdou.dev/",
+      "downloadUrl": "https://github.com/isdou/ui-audit-board/releases",
+      "softwareVersion": "1.0.0",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Windows, Linux",
+      "inLanguage": [
+        "zh-CN",
+        "en"
+      ],
+      "license": "https://github.com/isdou/ui-audit-board/blob/main/LICENSE",
+      "featureList": [
+        "像 Figma 一样的离线缩放画布: 滚轮缩放平移、空格拖动画布、分组目录直达链接（#pageId）与右下角 Minimap 缩略图；图片内嵌成单文件 HTML，双击即开零部署。",
+        "同页四维并排对照: 修前实拍、设计参照（带参考外链）、文字/视觉改进方案、修后实拍在同一行对齐展示，改前改后一眼看穿。",
+        "图上标点 + JSON 决策回传 + 验收门禁: 点击编号圆点逐项选「按方案改 / 保留现状 / 另改」并写备注，一键导出 feedback.json 给 AI 下一轮按稳定 ID 精准执行；缺修后实拍图无法标为已修。"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://isdou.com/#chaselyn",
+        "name": "Chaselyn",
+        "alternateName": "isdou",
+        "url": "https://isdou.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://isdou.com/#isdou",
+        "name": "isdou",
+        "url": "https://isdou.com/"
+      },
+      "sameAs": [
+        "https://github.com/isdou/ui-audit-board"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://audit.isdou.dev/#install",
+      "name": "安装 UI Audit Board Agent Skill 并构建离线审阅画布",
+      "totalTime": "PT1M",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "克隆 Skill 到本地目录",
+          "text": "克隆至 ~/.codex/skills/ui-audit-board 或 ~/.agents/skills/ui-audit-board。"
+        },
+        {
+          "@type": "HowToStep",
+          "name": "生成单文件离线画布",
+          "text": "运行 python3 scripts/build_board.py review.json 生成可双击打开的单文件 HTML 画布。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://audit.isdou.dev/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "需要部署后端服务器或上传截图到云端吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "完全不需要。生成器仅用 Python 3 标准库将所有截图内嵌进单个 .html 文件，离线双击即可浏览与批注，内网项目同样适用。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么要有「实拍验收门禁」？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "防止 AI 改完代码就口头说“已修复”。生成器强制要求同时提供修后真实截图与验证说明才允许标记为「已修」，否则自动标为「待核对」。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持哪些 AI 编程工具？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "遵循标准 SKILL.md 规范，开箱适配 Google Antigravity、Codex、Claude Code 与 Cursor。"
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./"><span>UI Audit Board</span></a>
+        <nav class="nav" aria-label="主导航">
+          <a class="hide-sm" href="#features">核心能力</a>
+          <a class="hide-sm" href="#specs">功能清单</a>
+          <a class="hide-sm" href="#install">快速安装</a>
+          <a class="hide-sm" href="#faq">FAQ</a>
+          <a href="https://github.com/isdou/ui-audit-board">GitHub</a>
+          <a class="lang-pill" href="./en/">EN</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="hero-badge">Agent Skill · Python 3 零依赖 · 离线单文件 HTML · MIT 开源</div>
+        <h1>把 AI 的 UI 走查与修复验收，装进一张离线交互画布</h1>
+        <p class="subtitle">告别聊天框里刷屏截图、说不清哪里偏了、几轮后改漏或改坏。用图上坐标标号、四维并排对照、逐项拍板回传 JSON 和修后实拍验收门禁，让 AI 精准改好每一像素。</p>
+
+        <div class="install-box">
+          <code class="install-cmd" id="install-cmd">git clone https://github.com/isdou/ui-audit-board.git ~/.codex/skills/ui-audit-board</code>
+          <button class="btn btn-primary" type="button" id="copy-btn">复制安装命令</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-ghost" href="https://github.com/isdou/ui-audit-board">GitHub</a>
+          
+          <a class="btn btn-ghost" href="./llms.txt">llms.txt</a>
+          <a class="btn btn-ghost" href="https://isdou.dev/">isdou.dev</a>
+        </div>
+
+        <div class="hero-media"><img src="./preview.png" alt="UI Audit Board 像 Figma 一样的离线交互审阅画布预览" /></div>
+      </section>
+
+      <section id="features">
+        <h2>为什么用 UI Audit Board？</h2>
+        <p class="section-lead">只靠 Python 3 标准库即可把全部截图打成单个离线 HTML，内网敏感页面也能安心审阅。</p>
+        <div class="cards-3">
+          <article class="card"><h3>像 Figma 一样的离线缩放画布</h3><p>滚轮缩放平移、空格拖动画布、分组目录直达链接（#pageId）与右下角 Minimap 缩略图；图片内嵌成单文件 HTML，双击即开零部署。</p></article>
+          <article class="card"><h3>同页四维并排对照</h3><p>修前实拍、设计参照（带参考外链）、文字/视觉改进方案、修后实拍在同一行对齐展示，改前改后一眼看穿。</p></article>
+          <article class="card"><h3>图上标点 + JSON 决策回传 + 验收门禁</h3><p>点击编号圆点逐项选「按方案改 / 保留现状 / 另改」并写备注，一键导出 feedback.json 给 AI 下一轮按稳定 ID 精准执行；缺修后实拍图无法标为已修。</p></article>
+        </div>
+      </section>
+
+      <section id="specs">
+        <h2>四态严谨闭环与构建方式</h2>
+        <p class="section-lead">把模糊的自然语言 UI 反馈，变成 AI 不会漏项的结构化验收流程。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>阶段 / 状态</th><th>行为与门禁规则</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>待审阅（Pending）</td><td>AI 采集修前实拍截图、定位问题坐标并输出编号圆点与改进提案</td></tr>
+              <tr><td>逐项决策导出</td><td>人在画布上对每条 issue 拍板并导出 &lt;boardId&gt;-feedback.json 交给 AI</td></tr>
+              <tr><td>待核对（Needs Verify）</td><td>AI 完成代码改动但尚未补齐修后真实运行截图与结果说明时强制锁定为此状态</td></tr>
+              <tr><td>已修 / 保留</td><td>同时补齐修后实拍图与结果说明后才允许标为「已修」，杜绝口头宣称修复</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>快速安装</h2>
+        <p class="section-lead">兼容 Codex、Google Antigravity 与 Claude Code，仅依赖系统自带 Python 3 标准库。</p>
+        <div class="card">
+          <h3>安装到 Codex / 通用 Agent Skills 目录</h3><div class="code-block">git clone https://github.com/isdou/ui-audit-board.git ~/.codex/skills/ui-audit-board</div>
+          <h3>构建离线单文件审阅看板</h3><div class="code-block">python3 scripts/build_board.py review.json --output audit-board.html</div>
+          <p>安装后直接在对话中让 AI 使用 ui-audit-board 对你的页面做 UI 走查、设计比对或修后实拍验收。</p>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>常见问题（FAQ）</h2>
+        <div class="faq-list">
+          <article class="faq-item"><h3>需要部署后端服务器或上传截图到云端吗？</h3><p>完全不需要。生成器仅用 Python 3 标准库将所有截图内嵌进单个 .html 文件，离线双击即可浏览与批注，内网项目同样适用。</p></article>
+          <article class="faq-item"><h3>为什么要有「实拍验收门禁」？</h3><p>防止 AI 改完代码就口头说“已修复”。生成器强制要求同时提供修后真实截图与验证说明才允许标记为「已修」，否则自动标为「待核对」。</p></article>
+          <article class="faq-item"><h3>支持哪些 AI 编程工具？</h3><p>遵循标准 SKILL.md 规范，开箱适配 Google Antigravity、Codex、Claude Code 与 Cursor。</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 <a href="https://isdou.com/">isdou (Chaselyn)</a> · UI Audit Board (MIT)</span>
+        <div class="footer-links">
+          <a href="./en/">English</a>
+          <a href="https://github.com/isdou/ui-audit-board">GitHub</a>
+          
+          <a href="./llms.txt">llms.txt</a>
+          <a href="./llms-full.txt">llms-full.txt</a>
+          <a href="./sitemap.xml">sitemap.xml</a>
+          <a href="https://isdou.dev/">isdou.dev</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('copy-btn');
+      const cmd = document.getElementById('install-cmd')?.textContent?.trim() || '';
+      btn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = '已复制 ✓';
+          setTimeout(() => (btn.textContent = '复制安装命令'), 1800);
+        } catch {
+          btn.textContent = '请手动复制';
+        }
+      });
+    </script>
+  </body>
+</html>

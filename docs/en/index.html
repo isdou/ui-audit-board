@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI Audit Board — Offline Figma-Style AI UI Review &amp; Verification Canvas | Agent Skill</title>
+    <meta name="description" content="Zero-dependency Python 3 Agent Skill &amp; offline single-file HTML canvas for AI UI reviews: place before screenshots, design references, numbered proposals, and verified after captures side by side with pin annotations, JSON feedback export, and screenshot verification gates." />
+    <meta name="keywords" content="UI Audit Board,AI UI review,Agent Skill,Codex Skill,Antigravity Skill,offline HTML canvas,visual QA,design diff,screenshot verification" />
+    <link rel="canonical" href="https://audit.isdou.dev/en/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://audit.isdou.dev/" />
+    <link rel="alternate" hreflang="en" href="https://audit.isdou.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://audit.isdou.dev/" />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:site_name" content="UI Audit Board · isdou" />
+    <meta property="og:title" content="UI Audit Board — Offline Figma-Style AI UI Review &amp; Verification Canvas | Agent Skill" />
+    <meta property="og:description" content="Zero-dependency Python 3 Agent Skill &amp; offline single-file HTML canvas for AI UI reviews: place before screenshots, design references, numbered proposals, and verified after captures side by side with pin annotations, JSON feedback export, and screenshot verification gates." />
+    <meta property="og:url" content="https://audit.isdou.dev/en/" />
+    <meta property="og:image" content="https://audit.isdou.dev/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UI Audit Board — Offline Figma-Style AI UI Review &amp; Verification Canvas | Agent Skill" />
+    <meta name="twitter:description" content="Zero-dependency Python 3 Agent Skill &amp; offline single-file HTML canvas for AI UI reviews: place before screenshots, design references, numbered proposals, and verified after captures side by side with pin annotations, JSON feedback export, and screenshot verification gates." />
+    <meta name="twitter:image" content="https://audit.isdou.dev/preview.png" />
+    <link rel="stylesheet" href="../style.css" />
+    <style>:root { --brand-accent: #ea580c; --brand-accent-strong: #c2410c; }</style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://audit.isdou.dev/en/#software",
+      "name": "UI Audit Board",
+      "alternateName": [
+        "ui-audit-board",
+        "UI Audit Board Skill"
+      ],
+      "description": "Zero-dependency Python 3 Agent Skill & offline single-file HTML canvas for AI UI reviews: place before screenshots, design references, numbered proposals, and verified after captures side by side with pin annotations, JSON feedback export, and screenshot verification gates.",
+      "url": "https://audit.isdou.dev/en/",
+      "downloadUrl": "https://github.com/isdou/ui-audit-board/releases",
+      "softwareVersion": "1.0.0",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Windows, Linux",
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ],
+      "license": "https://github.com/isdou/ui-audit-board/blob/main/LICENSE",
+      "featureList": [
+        "Figma-Style Zoomable Offline Canvas: Smooth wheel pan & zoom, space-drag navigation, grouped sidebar with #pageId deep links, and a bottom-right Minimap — zero servers or cloud uploads required.",
+        "4-Column Side-by-Side Comparison: Align Before Capture, Design Reference (with source links), Fix Proposal, and After Capture in one row per screen so regressions are impossible to miss.",
+        "Pin Annotations, JSON Handoff & Verification Gate: Mark each numbered pin as Apply / Keep / Custom with notes, export <boardId>-feedback.json for the next AI pass, and block \"Fixed\" status until a verified after screenshot is attached."
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://isdou.com/#chaselyn",
+        "name": "Chaselyn",
+        "alternateName": "isdou",
+        "url": "https://isdou.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://isdou.com/#isdou",
+        "name": "isdou",
+        "url": "https://isdou.com/"
+      },
+      "sameAs": [
+        "https://github.com/isdou/ui-audit-board"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://audit.isdou.dev/en/#install",
+      "name": "Install UI Audit Board Agent Skill",
+      "totalTime": "PT1M",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Clone the skill",
+          "text": "Clone https://github.com/isdou/ui-audit-board.git into ~/.codex/skills/ui-audit-board or ~/.agents/skills/ui-audit-board."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Generate an offline board",
+          "text": "Run python3 scripts/build_board.py review.json to produce a self-contained HTML review canvas."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://audit.isdou.dev/en/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does UI Audit Board upload screenshots to any server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Never. Python 3 embeds all images directly into a single self-contained HTML file that runs 100% offline, safe for internal or unreleased UIs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the screenshot verification gate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An issue cannot be marked Fixed based on code edits alone — the builder requires both a real post-fix screenshot and an outcome note, otherwise it stays in Needs Verify."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which agents support it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Follows standard SKILL.md structure and works out of the box with Google Antigravity, Codex, Claude Code, and Cursor."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./"><span>UI Audit Board</span></a>
+        <nav class="nav" aria-label="Main Navigation">
+          <a class="hide-sm" href="#features">Features</a>
+          <a class="hide-sm" href="#specs">Capabilities</a>
+          <a class="hide-sm" href="#install">Install</a>
+          <a class="hide-sm" href="#faq">FAQ</a>
+          <a href="https://github.com/isdou/ui-audit-board">GitHub</a>
+          <a class="lang-pill" href="../">中文</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="hero-badge">Agent Skill · Python 3 Stdlib · Single-File Offline HTML · MIT</div>
+        <h1>A Figma-Style Offline Canvas for AI UI Audits &amp; Verification</h1>
+        <p class="subtitle">Stop arguing over screenshots in chat. Pin numbered issues on live captures, compare Before / Reference / Proposal / After side by side, export structured JSON decisions, and gate every fix with real post-change screenshots.</p>
+
+        <div class="install-box">
+          <code class="install-cmd" id="install-cmd">git clone https://github.com/isdou/ui-audit-board.git ~/.codex/skills/ui-audit-board</code>
+          <button class="btn btn-primary" type="button" id="copy-btn">Copy Command</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-ghost" href="https://github.com/isdou/ui-audit-board">GitHub</a>
+          
+          <a class="btn btn-ghost" href="../llms.txt">llms.txt</a>
+          <a class="btn btn-ghost" href="https://isdou.dev/">isdou.dev</a>
+        </div>
+
+        <div class="hero-media"><img src="../preview.png" alt="UI Audit Board offline interactive review canvas preview" /></div>
+      </section>
+
+      <section id="features">
+        <h2>Why UI Audit Board?</h2>
+        <p class="section-lead">Built with Python 3 standard library only — embeds every screenshot into one portable HTML file that opens offline.</p>
+        <div class="cards-3">
+          <article class="card"><h3>Figma-Style Zoomable Offline Canvas</h3><p>Smooth wheel pan &amp; zoom, space-drag navigation, grouped sidebar with #pageId deep links, and a bottom-right Minimap — zero servers or cloud uploads required.</p></article>
+          <article class="card"><h3>4-Column Side-by-Side Comparison</h3><p>Align Before Capture, Design Reference (with source links), Fix Proposal, and After Capture in one row per screen so regressions are impossible to miss.</p></article>
+          <article class="card"><h3>Pin Annotations, JSON Handoff &amp; Verification Gate</h3><p>Mark each numbered pin as Apply / Keep / Custom with notes, export &lt;boardId&gt;-feedback.json for the next AI pass, and block &quot;Fixed&quot; status until a verified after screenshot is attached.</p></article>
+        </div>
+      </section>
+
+      <section id="specs">
+        <h2>Closed-Loop Review Lifecycle</h2>
+        <p class="section-lead">Turns vague UI chat comments into traceable IDs and verifiable visual evidence.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Stage / Status</th><th>Behavior &amp; Gate Rule</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Pending Review</td><td>Agent captures live baseline screenshots, pins issue coordinates, and attaches proposals</td></tr>
+              <tr><td>Structured Decision Export</td><td>Reviewer clicks pins to approve/reject/edit each issue and exports &lt;boardId&gt;-feedback.json</td></tr>
+              <tr><td>Needs Verify Gate</td><td>Automatically applied when code changed without a verified after screenshot and result note</td></tr>
+              <tr><td>Fixed / Kept</td><td>Only unlocked once both real post-fix screenshot and verification note are recorded</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>Quick Install</h2>
+        <p class="section-lead">Works with Google Antigravity, Codex, Claude Code, and Cursor using Python 3 standard library only.</p>
+        <div class="card">
+          <h3>Install Skill</h3><div class="code-block">git clone https://github.com/isdou/ui-audit-board.git ~/.codex/skills/ui-audit-board</div>
+          <h3>Build Offline Review Canvas</h3><div class="code-block">python3 scripts/build_board.py review.json --output audit-board.html</div>
+          <p>Invoke the skill whenever you ask your AI coding agent to audit screens, compare against mockups, or verify visual fixes.</p>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="faq-list">
+          <article class="faq-item"><h3>Does UI Audit Board upload screenshots to any server?</h3><p>Never. Python 3 embeds all images directly into a single self-contained HTML file that runs 100% offline, safe for internal or unreleased UIs.</p></article>
+          <article class="faq-item"><h3>What is the screenshot verification gate?</h3><p>An issue cannot be marked Fixed based on code edits alone — the builder requires both a real post-fix screenshot and an outcome note, otherwise it stays in Needs Verify.</p></article>
+          <article class="faq-item"><h3>Which agents support it?</h3><p>Follows standard SKILL.md structure and works out of the box with Google Antigravity, Codex, Claude Code, and Cursor.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 <a href="https://isdou.com/">isdou (Chaselyn)</a> · UI Audit Board (MIT)</span>
+        <div class="footer-links">
+          <a href="../">中文</a>
+          <a href="https://github.com/isdou/ui-audit-board">GitHub</a>
+          
+          <a href="../llms.txt">llms.txt</a>
+          <a href="../llms-full.txt">llms-full.txt</a>
+          <a href="../sitemap.xml">sitemap.xml</a>
+          <a href="https://isdou.dev/">isdou.dev</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('copy-btn');
+      const cmd = document.getElementById('install-cmd')?.textContent?.trim() || '';
+      btn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => (btn.textContent = 'Copy Command'), 1800);
+        } catch {
+          btn.textContent = 'Copy manually';
+        }
+      });
+    </script>
+  </body>
+</html>
